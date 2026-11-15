@@ -23,6 +23,69 @@ const requestSchema = z.object({
 const NO_CONTEXT_RESPONSE =
   "Maaf, saya belum menemukan materi kelas yang cukup relevan untuk menjawab pertanyaan itu. Coba tanyakan dengan istilah yang digunakan di modul.";
 
+async function* attemptModelStream(
+  systemInstruction: string,
+  prompt: string,
+  abortSignal: AbortSignal,
+): AsyncIterable<string> {
+  const mainModel = process.env.GOOGLE_CHAT_MODEL || "gemini-3.5-flash-lite";
+  const fallbackModel = process.env.GOOGLE_CHAT_FALLBACK_MODEL;
+  const maxAttempts = 2;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const generator = streamChatAnswer(
+        systemInstruction,
+        prompt,
+        abortSignal,
+        mainModel,
+      );
+      const first = await generator.next();
+      if (!first.done && first.value) {
+        yield first.value;
+      }
+      for await (const chunk of generator) {
+        yield chunk;
+      }
+      return;
+    } catch (e: any) {
+      const status =
+        e?.status ||
+        e?.response?.status ||
+        (typeof e?.message === "string" && e.message.includes("503") ? 503 : undefined) ||
+        (typeof e?.message === "string" && e.message.includes("429") ? 429 : undefined);
+
+      console.warn(`Model stream attempt ${attempt} failed with status:`, status, e?.message);
+
+      if ((status === 503 || status === 429) && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 500));
+        continue;
+      }
+
+      if (fallbackModel && fallbackModel !== mainModel) {
+        console.info(`Attempting fallback model: ${fallbackModel}`);
+        try {
+          const fallbackGen = streamChatAnswer(
+            systemInstruction,
+            prompt,
+            abortSignal,
+            fallbackModel,
+          );
+          for await (const chunk of fallbackGen) {
+            yield chunk;
+          }
+          return;
+        } catch (fallbackErr) {
+          console.error("Fallback model stream failed:", fallbackErr);
+          throw fallbackErr;
+        }
+      }
+
+      throw e;
+    }
+  }
+}
+
 function noContextResponse() {
   const stream = createUIMessageStream({
     execute({ writer }) {
@@ -171,11 +234,7 @@ export async function POST(request: Request) {
             request.signal,
             AbortSignal.timeout(45_000),
           ]);
-          for await (const delta of streamChatAnswer(
-            systemInstruction,
-            prompt,
-            abortSignal,
-          )) {
+          for await (const delta of attemptModelStream(systemInstruction, prompt, abortSignal)) {
             writer.write({ type: "text-delta", id, delta });
           }
           writer.write({ type: "text-end", id });
