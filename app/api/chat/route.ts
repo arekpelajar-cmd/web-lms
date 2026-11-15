@@ -211,6 +211,7 @@ export async function POST(request: Request) {
       "Riwayat percakapan hanya membantu memahami maksud pertanyaan dan bukan sumber fakta.",
       "Jika materi tidak berisi jawaban, katakan bahwa informasinya belum ditemukan di materi kelas.",
       "Jangan mengarang rumus, nilai, prosedur, atau sumber. Jawab dalam bahasa Indonesia yang ringkas.",
+      "Format jawaban menggunakan Markdown yang rapi (gunakan poin-poin atau penomoran untuk daftar, dan cetak tebal kata kunci penting).",
       "Cantumkan rujukan [nomor] untuk klaim yang didukung oleh materi.",
       "",
       "KONTEN MATERI:",
