@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TipTapViewer } from "@/components/editor/tiptap-viewer";
-import { VideoEmbed } from "@/components/media/video-embed";
 import {
   ArrowLeft,
   ArrowRight,
@@ -20,12 +20,26 @@ import {
   Video,
 } from "lucide-react";
 import { toggleMaterialCompletionAction } from "@/lib/actions/student";
-import { SimulationEmbed } from "@/components/simulation/simulation-embed";
-import {
-  AudioPlayer,
-  type MaterialAudioTrack,
-} from "@/components/media/audio-player";
+import type { MaterialAudioTrack } from "@/components/media/audio-player";
 import type { SimulationItem } from "@/lib/types";
+
+const VideoEmbed = dynamic(
+  () => import("@/components/media/video-embed").then((mod) => mod.VideoEmbed),
+  { ssr: false },
+);
+
+const AudioPlayer = dynamic(
+  () => import("@/components/media/audio-player").then((mod) => mod.AudioPlayer),
+  { ssr: false },
+);
+
+const SimulationEmbed = dynamic(
+  () =>
+    import("@/components/simulation/simulation-embed").then(
+      (mod) => mod.SimulationEmbed,
+    ),
+  { ssr: false },
+);
 
 export type SiblingMaterial = {
   id: string;

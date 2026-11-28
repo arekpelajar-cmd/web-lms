@@ -23,19 +23,18 @@ export default async function StudentMaterialPage({ params }: PageProps) {
 
   const supabase = await createClient();
 
-  // 1. Cek izin akses via RPC can_access_material
-  const { data: canAccessRpc, error: rpcError } = await supabase.rpc(
-    "can_access_material",
-    {
+  // 1. Cek izin akses dan ambil data materi/modul secara paralel.
+  const [
+    { data: canAccessRpc, error: rpcError },
+    { data: material, error: matError },
+  ] = await Promise.all([
+    supabase.rpc("can_access_material", {
       p_material_id: materialId,
-    },
-  );
-
-  // 2. Ambil data materi dan modul
-  const { data: material, error: matError } = await supabase
-    .from("materials")
-    .select(
-      `
+    }),
+    supabase
+      .from("materials")
+      .select(
+        `
       id,
       title,
       content,
@@ -68,9 +67,10 @@ export default async function StudentMaterialPage({ params }: PageProps) {
         classes:class_id (name)
       )
     `,
-    )
-    .eq("id", materialId)
-    .maybeSingle();
+      )
+      .eq("id", materialId)
+      .maybeSingle(),
+  ]);
 
   // Jika materi tidak ditemukan di database sama sekali
   if (!material) {

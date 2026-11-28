@@ -31,11 +31,15 @@ export default async function StudentQuizPage({ params }: PageProps) {
 
   const supabase = await createClient();
 
-  // 1. Ambil data kuis dan modul / kelas / mapel terkait
-  const { data: quiz, error: quizError } = await supabase
-    .from("quizzes")
-    .select(
-      `
+  // 1. Ambil detail kuis dan riwayat percobaan secara paralel.
+  const [
+    { data: quiz, error: quizError },
+    { data: attempts },
+  ] = await Promise.all([
+    supabase
+      .from("quizzes")
+      .select(
+        `
       id,
       title,
       description,
@@ -65,9 +69,16 @@ export default async function StudentQuizPage({ params }: PageProps) {
         classes:class_id (name)
       )
     `,
-    )
-    .eq("id", quizId)
-    .maybeSingle();
+      )
+      .eq("id", quizId)
+      .maybeSingle(),
+    supabase
+      .from("quiz_attempts")
+      .select("id, score, passed, attempted_at, is_late")
+      .eq("quiz_id", quizId)
+      .eq("student_id", profile.id)
+      .order("attempted_at", { ascending: false }),
+  ]);
 
   if (quizError || !quiz) {
     redirect("/student");
@@ -82,14 +93,6 @@ export default async function StudentQuizPage({ params }: PageProps) {
   const className =
     moduleData?.classes?.name || (quiz.classes as any)?.name || "Kelas";
   const now = new Date();
-
-  // 2. Ambil riwayat percobaan siswa
-  const { data: attempts } = await supabase
-    .from("quiz_attempts")
-    .select("id, score, passed, attempted_at, is_late")
-    .eq("quiz_id", quizId)
-    .eq("student_id", profile.id)
-    .order("attempted_at", { ascending: false });
 
   const attemptCount = attempts?.length || 0;
   const lastAttempt = attempts?.[0] || null;

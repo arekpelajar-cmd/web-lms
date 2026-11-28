@@ -3,6 +3,9 @@ import { mergeContentSecurityPolicy } from './lib/simulations/csp'
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
+  },
   async headers() {
     return [
       {

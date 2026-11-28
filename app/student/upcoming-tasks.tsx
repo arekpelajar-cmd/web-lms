@@ -23,6 +23,7 @@ export type ActiveQuizItem = {
   id: string
   title: string
   type: 'chapter' | 'assessment'
+  purpose: 'practice' | 'pre_test' | 'post_test'
   module_title?: string
   subject_name: string
   passing_score: number
@@ -95,7 +96,9 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
                     <Badge
                       variant={item.is_urgent ? 'destructive' : 'outline'}
                       className={`text-[10px] gap-1 px-1.5 py-0 ${
-                        item.is_urgent ? 'bg-amber-600 hover:bg-amber-700 text-white animate-pulse' : ''
+                        item.is_urgent
+                          ? 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30'
+                          : ''
                       }`}
                     >
                       {item.is_urgent && <AlertTriangle className="h-2.5 w-2.5" />}
@@ -134,19 +137,21 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
 
               const statusBadgeClass =
                 qz.status === 'sudah_dikerjakan'
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                  ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30'
                   : qz.status === 'belum_dibuka'
-                  ? 'border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/5'
-                  : qz.status === 'terbuka'
-                  ? 'bg-purple-600 text-white hover:bg-purple-700'
-                  : ''
+                  ? 'border-amber-500/30 text-amber-700 bg-amber-500/15 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30'
+                  : qz.purpose === 'pre_test'
+                  ? 'bg-sky-500/15 text-sky-700 border-sky-500/30 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30'
+                  : qz.purpose === 'post_test'
+                  ? 'bg-teal-500/15 text-teal-700 border-teal-500/30 dark:bg-teal-400/15 dark:text-teal-300 dark:border-teal-400/30'
+                  : 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30'
 
               return (
                 <div
                   key={qz.id}
                   className={`p-3 rounded-xl border flex flex-col justify-between gap-2.5 transition-all hover:shadow-sm ${
                     qz.status === 'terbuka'
-                      ? 'border-purple-500/40 bg-purple-500/[0.03] hover:border-purple-500/60'
+                      ? 'border-primary/40 bg-primary/[0.03] hover:border-primary/60'
                       : qz.status === 'belum_dibuka'
                       ? 'border-amber-500/30 bg-amber-500/[0.02] opacity-85'
                       : qz.status === 'ditutup'
@@ -156,7 +161,7 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 uppercase tracking-wider">
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary/10 text-primary uppercase tracking-wider">
                         {qz.subject_name}
                       </span>
                       <Badge
@@ -168,6 +173,18 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
                     </div>
 
                     <h4 className="text-sm font-semibold text-foreground line-clamp-1">{qz.title}</h4>
+                    {qz.purpose !== 'practice' && (
+                      <Badge
+                        variant="outline"
+                        className={`w-fit text-[10px] ${
+                          qz.purpose === 'pre_test'
+                            ? 'bg-sky-500/15 text-sky-700 border-sky-500/30 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30'
+                              : 'bg-teal-500/15 text-teal-700 border-teal-500/30 dark:bg-teal-400/15 dark:text-teal-300 dark:border-teal-400/30'
+                        }`}
+                      >
+                        {qz.purpose === 'pre_test' ? 'Pre-Test' : 'Post-Test'}
+                      </Badge>
+                    )}
 
                     <div className="text-[11px] text-muted-foreground space-y-0.5">
                       {qz.due_at && (
@@ -180,12 +197,12 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
                         </p>
                       )}
                       {qz.open_at && qz.status === 'belum_dibuka' && (
-                        <p className="text-amber-600 dark:text-amber-400">
+                        <p className="text-amber-700 dark:text-amber-300">
                           Dibuka pada: {formatDateTimeId(qz.open_at)} WIB
                         </p>
                       )}
                       {qz.highest_score !== null && qz.highest_score !== undefined && (
-                        <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                        <p className="font-medium text-emerald-700 dark:text-emerald-300">
                           Skor Anda: {qz.highest_score}% {qz.is_passed ? '(Lulus ✓)' : '(Belum Lulus)'}
                         </p>
                       )}
@@ -195,7 +212,13 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
                   <div className="pt-1 flex items-center justify-between border-t border-border/40">
                     <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                       <HelpCircle className="h-3 w-3" />
-                      {qz.type === 'assessment' ? 'Kuis Penilaian' : 'Kuis Bab'}
+                      {qz.purpose === 'pre_test'
+                        ? 'Pre-Test'
+                        : qz.purpose === 'post_test'
+                        ? 'Post-Test'
+                        : qz.type === 'assessment'
+                        ? 'Kuis Penilaian'
+                        : 'Kuis Bab'}
                       {qz.max_attempts ? ` • ${qz.attempts_count}/${qz.max_attempts}x` : ''}
                     </span>
 
@@ -203,7 +226,7 @@ export function UpcomingTasksBlock({ assignments, quizzes }: UpcomingTasksProps)
                       <Link href={`/student/kuis/${qz.id}`}>
                         <Button
                           size="sm"
-                          className="h-6 text-[11px] px-2.5 gap-1 bg-purple-600 hover:bg-purple-700 text-white"
+                          className="h-6 text-[11px] px-2.5 gap-1"
                         >
                           Mulai Kuis <ChevronRight className="h-3 w-3" />
                         </Button>

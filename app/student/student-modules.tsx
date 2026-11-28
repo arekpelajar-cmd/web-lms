@@ -28,7 +28,6 @@ export type MaterialSummary = {
   title: string
   order_index: number
   has_video?: boolean
-  has_content?: boolean
   has_simulation?: boolean
   is_completed: boolean
   is_unlocked: boolean
@@ -39,6 +38,7 @@ export type QuizSummary = {
   title: string
   description?: string | null
   passing_score: number
+  purpose?: 'practice' | 'pre_test' | 'post_test'
   total_questions: number
   is_unlocked: boolean
   is_passed: boolean
@@ -143,7 +143,7 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
             </div>
             <div className="flex justify-between text-xs text-muted-foreground font-medium">
               <span className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 {grandCompleted} aktivitas tuntas
               </span>
               <span>{grandTotal - grandCompleted} aktivitas tersisa</span>
@@ -227,7 +227,7 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                       </span>
                       <div className="h-2 w-28 overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                          className="h-full rounded-full bg-primary transition-all duration-300"
                           style={{ width: `${modPercentage}%` }}
                         />
                       </div>
@@ -292,7 +292,7 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                                 <div
                                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition-transform duration-200 group-hover:scale-105 ${
                                     isDone
-                                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-2xs'
+                                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shadow-2xs'
                                       : 'bg-primary/10 text-primary shadow-2xs'
                                   }`}
                                 >
@@ -310,7 +310,7 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                                       {mat.title}
                                     </p>
                                     {isDone && (
-                                      <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
+                                      <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30 text-[10px] font-semibold">
                                         Selesai ✓
                                       </Badge>
                                     )}
@@ -324,11 +324,6 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                                     {mat.has_video && (
                                       <span className="flex items-center gap-1 text-primary/90 font-medium">
                                         <Video className="h-3 w-3" /> Video
-                                      </span>
-                                    )}
-                                    {mat.has_content && (
-                                      <span className="flex items-center gap-1">
-                                        <FileText className="h-3 w-3" /> Bacaan
                                       </span>
                                     )}
                                   </div>
@@ -405,9 +400,9 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                                 <div
                                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${
                                     isPassed
-                                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                      ? 'bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
                                       : hasAttempt
-                                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                      ? 'bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300'
                                       : 'bg-primary/10 text-primary'
                                   }`}
                                 >
@@ -424,12 +419,22 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                                     <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
                                       {qz.title}
                                     </p>
+                                    {qz.purpose === 'pre_test' && (
+                                      <Badge variant="outline" className="bg-sky-500/15 border-sky-500/30 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30 text-[10px]">
+                                        Pre-test
+                                      </Badge>
+                                    )}
+                                    {qz.purpose === 'post_test' && (
+                                      <Badge variant="outline" className="bg-teal-500/15 border-teal-500/30 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300 dark:border-teal-400/30 text-[10px]">
+                                        Post-test
+                                      </Badge>
+                                    )}
                                     {isPassed ? (
-                                      <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px]">
+                                      <Badge className="bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30 text-[10px]">
                                         Lulus ✓ (Skor: {qz.last_score})
                                       </Badge>
                                     ) : hasAttempt ? (
-                                      <Badge variant="outline" className="border-amber-500/40 text-amber-700 dark:text-amber-400 text-[10px]">
+                                      <Badge variant="outline" className="bg-amber-500/15 border-amber-500/30 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30 text-[10px]">
                                         Perlu Remedial (Skor: {qz.last_score})
                                       </Badge>
                                     ) : (
@@ -442,7 +447,7 @@ export function StudentModulesDashboard({ className, referralCode, modules }: St
                                     KKM: {qz.passing_score}% • {qz.total_questions} Soal Pilihan Ganda
                                   </p>
                                   {qz.due_at && (
-                                    <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
+                                    <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 mt-1 flex items-center gap-1">
                                       <Clock className="h-3 w-3" />
                                       Disarankan selesai sebelum {formatDateTimeId(qz.due_at)} WIB
                                     </p>

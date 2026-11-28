@@ -94,7 +94,7 @@ type QuizData = {
   class_id?: string | null;
   subject_id?: string | null;
   type?: "chapter" | "assessment";
-  purpose?: "practice" | "pre_test";
+  purpose?: "practice" | "pre_test" | "post_test";
   title: string;
   description?: string | null;
   passing_score: number;
@@ -229,9 +229,9 @@ export function ModulesManager({
     null,
   );
   const [quizType, setQuizType] = useState<"chapter" | "assessment">("chapter");
-  const [quizPurpose, setQuizPurpose] = useState<"practice" | "pre_test">(
-    "practice",
-  );
+  const [quizPurpose, setQuizPurpose] = useState<
+    "practice" | "pre_test" | "post_test"
+  >("practice");
   const [quizTitle, setQuizTitle] = useState("");
   const [quizDesc, setQuizDesc] = useState("");
   const [passingScore, setPassingScore] = useState("70");
@@ -1241,6 +1241,11 @@ export function ModulesManager({
                                     Pre-test pra-kelas
                                   </Badge>
                                 )}
+                                {qz.purpose === "post_test" && (
+                                  <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                                    Post-test pasca-kelas
+                                  </Badge>
+                                )}
                                 {qz.due_at && (
                                   <Badge
                                     variant="outline"
@@ -1844,6 +1849,7 @@ export function ModulesManager({
               [
                 ["practice", "Latihan / kuis biasa"],
                 ["pre_test", "Pre-test pra-kelas"],
+                ["post_test", "Post-test pasca-kelas"],
               ] as const
             ).map(([value, label]) => (
               <label
@@ -1867,6 +1873,12 @@ export function ModulesManager({
                 selesai dihitung satu kali untuk poin. Untuk menegakkan batas
                 waktu, gunakan jenis Kuis Penilaian; target Kuis Bab hanya
                 rekomendasi.
+              </p>
+            )}
+            {quizPurpose === "post_test" && (
+              <p className="px-2 text-[11px] text-muted-foreground">
+                Gunakan post-test setelah siswa menyelesaikan materi bab untuk
+                membandingkan hasil belajar dengan pre-test pada bab yang sama.
               </p>
             )}
           </fieldset>

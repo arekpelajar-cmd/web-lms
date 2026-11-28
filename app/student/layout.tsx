@@ -3,26 +3,34 @@ import { AppShell } from '@/components/layout/app-shell'
 import { requireRole } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import type { StudentSubjectNav } from '@/components/layout/sidebar-nav'
-import { ChatbotWidget } from '@/components/student/chatbot-widget'
+import { DynamicChatbotWidget } from '@/components/student/chatbot-widget-dynamic'
 
 export default async function StudentLayout({ children }: { children: ReactNode }) {
   const profile = await requireRole('student')
   const supabase = await createClient()
 
-  // 1. Ambil pendaftaran kelas siswa
+  // Ambil kelas dan daftar modul sidebar dalam satu nested select.
   const { data: enrollment } = await supabase
     .from('enrollments')
-    .select('class_id')
+    .select(`
+      class_id,
+      classes:class_id (
+        modules (
+          id,
+          subjects:subject_id (id, name)
+        )
+      )
+    `)
     .eq('student_id', profile.id)
     .maybeSingle()
 
   let subjects: StudentSubjectNav[] = []
 
   if (enrollment?.class_id) {
-    const { data: modules } = await supabase
-      .from('modules')
-      .select('id, subjects:subject_id (id, name)')
-      .eq('class_id', enrollment.class_id)
+    const classData = Array.isArray(enrollment.classes)
+      ? enrollment.classes[0]
+      : enrollment.classes
+    const modules = (classData as any)?.modules ?? []
 
     const map = new Map<string, StudentSubjectNav>()
     ;(modules ?? []).forEach((m: any) => {
@@ -46,7 +54,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
   return (
     <AppShell profile={profile} studentSubjects={subjects}>
       {children}
-      {enrollment?.class_id && <ChatbotWidget />}
+      {enrollment?.class_id && <DynamicChatbotWidget />}
     </AppShell>
   )
 }

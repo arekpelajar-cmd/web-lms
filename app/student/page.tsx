@@ -5,6 +5,29 @@ import { StudentModulesDashboard, type ModuleSummary } from './student-modules'
 import { UpcomingTasksBlock, type UpcomingAssignmentItem, type ActiveQuizItem } from './upcoming-tasks'
 import { getEffectiveDueAt, isAssignmentSubmittable, formatTimeRemaining } from '@/lib/assignment-utils'
 
+const QUIZ_PURPOSE_PRIORITY: Record<string, number> = {
+  pre_test: 0,
+  practice: 1,
+  post_test: 2,
+}
+
+function compareQuizPriorityAndDueDate(
+  a: { purpose?: string | null; due_at?: string | null; order_index?: number },
+  b: { purpose?: string | null; due_at?: string | null; order_index?: number },
+) {
+  const priorityA = QUIZ_PURPOSE_PRIORITY[a.purpose ?? 'practice'] ?? 1
+  const priorityB = QUIZ_PURPOSE_PRIORITY[b.purpose ?? 'practice'] ?? 1
+  if (priorityA !== priorityB) return priorityA - priorityB
+
+  const dueA = a.due_at ? new Date(a.due_at).getTime() : Number.POSITIVE_INFINITY
+  const dueB = b.due_at ? new Date(b.due_at).getTime() : Number.POSITIVE_INFINITY
+  const safeDueA = Number.isNaN(dueA) ? Number.POSITIVE_INFINITY : dueA
+  const safeDueB = Number.isNaN(dueB) ? Number.POSITIVE_INFINITY : dueB
+  if (safeDueA !== safeDueB) return safeDueA - safeDueB
+
+  return (a.order_index ?? 0) - (b.order_index ?? 0)
+}
+
 export default async function StudentHome() {
   const profile = await requireRole('student')
   const supabase = await createClient()
@@ -49,7 +72,6 @@ export default async function StudentHome() {
             title,
             order_index,
             video_url,
-            content,
             simulations (id)
           )
         `)
@@ -67,6 +89,7 @@ export default async function StudentHome() {
           class_id,
           subject_id,
           type,
+          purpose,
           title,
           description,
           passing_score,
@@ -135,7 +158,9 @@ export default async function StudentHome() {
     modules = (rawModules ?? []).map((m: any) => {
       const subjectId = m.subject_id
       const sortedMaterials = (m.materials ?? []).sort((a: any, b: any) => a.order_index - b.order_index)
-      const moduleQuizzes = quizzesByModule.get(m.id) || []
+      const moduleQuizzes = [...(quizzesByModule.get(m.id) || [])].sort(
+        compareQuizPriorityAndDueDate,
+      )
 
       // Cek apakah modul sebelumnya di mapel ini sudah selesai (kuis lulus jika ada kuis)
       const prevModulePassed = subjectModuleChain.has(subjectId)
@@ -155,7 +180,6 @@ export default async function StudentHome() {
           title: mat.title,
           order_index: mat.order_index,
           has_video: Boolean(mat.video_url && mat.video_url.trim().length > 0),
-          has_content: Boolean(mat.content && mat.content.trim().length > 0),
           has_simulation: Boolean(mat.simulations && mat.simulations.length > 0),
           is_completed: isDone,
           is_unlocked: isUnlocked,
@@ -184,6 +208,7 @@ export default async function StudentHome() {
           title: qz.title,
           description: qz.description,
           passing_score: qz.passing_score,
+          purpose: qz.purpose ?? 'practice',
           due_at: qz.due_at,
           type: qz.type ?? 'chapter',
           total_questions: qz.questions?.[0]?.count ?? 0,
@@ -290,6 +315,7 @@ export default async function StudentHome() {
           id: qz.id,
           title: qz.title,
           type: 'assessment',
+          purpose: qz.purpose ?? 'practice',
           subject_name: qz.subjects?.name ?? 'Mata Pelajaran',
           passing_score: qz.passing_score,
           total_questions: qz.questions?.[0]?.count ?? 0,
@@ -314,6 +340,7 @@ export default async function StudentHome() {
             id: qz.id,
             title: qz.title,
             type: 'chapter',
+            purpose: qz.purpose ?? 'practice',
             module_title: mod.title,
             subject_name: mod.subject_name,
             passing_score: qz.passing_score,
@@ -327,6 +354,8 @@ export default async function StudentHome() {
         }
       })
     })
+
+    activeQuizzes.sort(compareQuizPriorityAndDueDate)
   }
 
   return (

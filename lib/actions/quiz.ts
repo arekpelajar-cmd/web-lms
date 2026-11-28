@@ -13,6 +13,16 @@ export type ActionState = {
   data?: any;
 };
 
+type QuizPurpose = "practice" | "pre_test" | "post_test";
+
+function isQuizPurpose(purpose: string): purpose is QuizPurpose {
+  return (
+    purpose === "practice" ||
+    purpose === "pre_test" ||
+    purpose === "post_test"
+  );
+}
+
 // ==============================================================================
 // 1. MANAJEMEN KUIS OLEH GURU
 // ==============================================================================
@@ -27,10 +37,11 @@ export async function createQuizAction(
     const type = ((formData.get("type") as string)?.trim() || "chapter") as
       | "chapter"
       | "assessment";
-    const purpose = (formData.get("purpose") as string)?.trim() || "practice";
-    if (purpose !== "practice" && purpose !== "pre_test") {
+    const purposeRaw = (formData.get("purpose") as string)?.trim() || "practice";
+    if (!isQuizPurpose(purposeRaw)) {
       return { error: "Tujuan kuis tidak valid." };
     }
+    const purpose: QuizPurpose = purposeRaw;
     const classId = (formData.get("class_id") as string)?.trim() || null;
     const subjectId = (formData.get("subject_id") as string)?.trim() || null;
     const moduleId = (formData.get("module_id") as string)?.trim() || null;
@@ -131,10 +142,11 @@ export async function updateQuizAction(
 
     const title = (formData.get("title") as string)?.trim();
     const description = (formData.get("description") as string)?.trim() || null;
-    const purpose = (formData.get("purpose") as string)?.trim() || "practice";
-    if (purpose !== "practice" && purpose !== "pre_test") {
+    const purposeRaw = (formData.get("purpose") as string)?.trim() || "practice";
+    if (!isQuizPurpose(purposeRaw)) {
       return { error: "Tujuan kuis tidak valid." };
     }
+    const purpose: QuizPurpose = purposeRaw;
     const passingScore = parseInt(
       (formData.get("passing_score") as string) || "70",
       10,

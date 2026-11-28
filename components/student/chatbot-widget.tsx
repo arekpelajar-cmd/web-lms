@@ -4,7 +4,7 @@ import { useState } from "react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import ReactMarkdown from "react-markdown";
-import { Bot, LoaderCircle, MessageCircle, Send, Square, X } from "lucide-react";
+import { Bot, LoaderCircle, Send, Sparkles, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CHAT_SERVICE_ERROR, validateChatResponse } from "@/lib/chat-fetch";
@@ -123,12 +123,20 @@ export function ChatbotWidget() {
 
       <Button
         type="button"
-        size="icon"
+        size="sm"
         aria-label={isOpen ? "Tutup chatbot" : "Buka chatbot"}
-        className="h-12 w-12 rounded-full shadow-lg"
+        className="h-12 rounded-full border border-teal-400/30 bg-teal-700 px-4 py-3 text-white shadow-lg shadow-teal-950/20 transition-all duration-200 hover:scale-[1.02] hover:bg-teal-600"
         onClick={() => setIsOpen((open) => !open)}
       >
-        {isOpen ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+        {isOpen ? (
+          <X className="h-5 w-5" />
+        ) : (
+          <span className="relative flex h-6 w-6 items-center justify-center">
+            <Bot className="h-5 w-5" />
+            <Sparkles className="absolute -right-1 -top-1 h-3 w-3 text-teal-100" />
+          </span>
+        )}
+        <span className="hidden text-sm font-medium sm:inline">Tanya EduBot</span>
       </Button>
     </div>
   );

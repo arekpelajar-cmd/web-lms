@@ -299,7 +299,7 @@ export function QuizTaker({
                 {quiz.shuffle_questions && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] gap-1 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                    className="text-[10px] gap-1 bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30"
                   >
                     <Shuffle className="h-2.5 w-2.5" /> Acak Soal
                   </Badge>
@@ -307,7 +307,7 @@ export function QuizTaker({
                 {quiz.shuffle_options && (
                   <Badge
                     variant="outline"
-                    className="text-[10px] gap-1 text-sky-600 dark:text-sky-400 border-sky-500/30"
+                    className="text-[10px] gap-1 bg-sky-500/15 text-sky-700 border-sky-500/30 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30"
                   >
                     <Shuffle className="h-2.5 w-2.5" /> Acak Pilihan
                   </Badge>
@@ -326,15 +326,15 @@ export function QuizTaker({
             <div
               className={`flex flex-col gap-2 rounded-lg p-3.5 text-xs sm:flex-row sm:items-center sm:justify-between border ${
                 previousAttempt.passed
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
-                  : "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-300"
+                  : "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-300"
               }`}
             >
               <div className="flex items-center gap-2">
                 {previousAttempt.passed ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-300 shrink-0" />
                 ) : (
-                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+                  <AlertCircle className="h-4 w-4 text-amber-700 dark:text-amber-300 shrink-0" />
                 )}
                 <span>
                   {previousAttempt.passed
@@ -488,11 +488,11 @@ export function QuizTaker({
       >
         <div className="space-y-5 text-center py-2">
           {result?.passed ? (
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
               <Trophy className="h-8 w-8" />
             </div>
           ) : (
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
               <RotateCcw className="h-8 w-8" />
             </div>
           )}
@@ -513,8 +513,8 @@ export function QuizTaker({
           <div
             className={`rounded-lg p-3 text-xs border ${
               result?.passed
-                ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-800 dark:text-emerald-300"
-                : "border-amber-500/20 bg-amber-500/5 text-amber-800 dark:text-amber-300"
+                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-300"
+                : "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-300"
             }`}
           >
             {result?.passed ? (
