@@ -75,3 +75,14 @@
   scrollbar-width: thin;
   scrollbar-color: #334155 transparent;
 }
+
+.chat-markdown .katex {
+  color: inherit;
+}
+
+.chat-markdown .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 0.9em;
+}

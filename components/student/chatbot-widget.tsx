@@ -4,6 +4,8 @@ import { useState } from "react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { useChat } from "@ai-sdk/react";
 import ReactMarkdown from "react-markdown";
+import rehypeKatex from "rehype-katex";
+import remarkMath from "remark-math";
 import { Bot, LoaderCircle, Send, Sparkles, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,8 +84,13 @@ export function ChatbotWidget() {
                 {message.role === "user" ? (
                   messageText(message)
                 ) : (
-                  <div className="prose prose-sm dark:prose-invert max-w-none text-foreground break-words prose-p:my-1 prose-p:leading-relaxed prose-ul:my-1.5 prose-ul:list-disc prose-ul:pl-4 prose-ol:my-1.5 prose-ol:list-decimal prose-ol:pl-4 prose-li:my-0.5 prose-strong:font-semibold prose-strong:text-foreground">
-                    <ReactMarkdown>{messageText(message)}</ReactMarkdown>
+                  <div className="chat-markdown prose prose-sm dark:prose-invert max-w-none text-foreground break-words prose-p:my-1 prose-p:leading-relaxed prose-ul:my-1.5 prose-ul:list-disc prose-ul:pl-4 prose-ol:my-1.5 prose-ol:list-decimal prose-ol:pl-4 prose-li:my-0.5 prose-strong:font-semibold prose-strong:text-foreground">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkMath]}
+                      rehypePlugins={[rehypeKatex]}
+                    >
+                      {messageText(message)}
+                    </ReactMarkdown>
                   </div>
                 )}
               </div>
